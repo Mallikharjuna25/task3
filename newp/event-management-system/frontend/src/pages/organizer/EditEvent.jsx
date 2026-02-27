@@ -15,7 +15,7 @@ const EditEvent = () => {
 
     // Event Basic Details
     const [formData, setFormData] = useState({
-        title: '', description: '', date: '', time: '', venue: '', category: 'Tech', capacity: 100
+        title: '', description: '', date: '', time: '', endDate: '', endTime: '', venue: '', category: 'Tech', capacity: 100, status: 'Upcoming'
     });
 
     const [bannerImage, setBannerImage] = useState(null);
@@ -28,16 +28,19 @@ const EditEvent = () => {
         const fetchEvent = async () => {
             try {
                 const { data } = await axios.get(`/events/${id}`);
-                // Format date for input type=date
-                const formattedDate = new Date(data.date).toISOString().split('T')[0];
+                const formattedDate = data.date ? new Date(data.date).toISOString().split('T')[0] : '';
+                const formattedEndDate = data.endDate ? new Date(data.endDate).toISOString().split('T')[0] : '';
                 setFormData({
                     title: data.title,
                     description: data.description,
                     date: formattedDate,
-                    time: data.time,
+                    time: data.time || '',
+                    endDate: formattedEndDate,
+                    endTime: data.endTime || '',
                     venue: data.venue,
                     category: data.category,
-                    capacity: data.capacity
+                    capacity: data.capacity,
+                    status: data.status || 'Upcoming'
                 });
                 if (data.bannerImage) setImagePreview(`http://localhost:5000${data.bannerImage}`);
                 setCustomFields(data.customFields || []);
@@ -82,9 +85,12 @@ const EditEvent = () => {
                 description: formData.description,
                 date: formData.date,
                 time: formData.time,
+                endDate: formData.endDate,
+                endTime: formData.endTime,
                 venue: formData.venue,
                 category: formData.category,
                 capacity: formData.capacity,
+                status: formData.status,
                 customFields,
             };
 
@@ -121,12 +127,20 @@ const EditEvent = () => {
                             <textarea rows="5" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="input-field resize-none" required />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-400 mb-1">Date *</label>
+                            <label className="block text-sm font-medium text-gray-400 mb-1">Start Date *</label>
                             <input type="date" value={formData.date} onChange={(e) => setFormData({ ...formData, date: e.target.value })} className="input-field" required />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-400 mb-1">Time *</label>
+                            <label className="block text-sm font-medium text-gray-400 mb-1">Start Time *</label>
                             <input type="time" value={formData.time} onChange={(e) => setFormData({ ...formData, time: e.target.value })} className="input-field" required />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-400 mb-1">End Date (Optional)</label>
+                            <input type="date" value={formData.endDate} onChange={(e) => setFormData({ ...formData, endDate: e.target.value })} className="input-field" />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-400 mb-1">End Time (Optional)</label>
+                            <input type="time" value={formData.endTime} onChange={(e) => setFormData({ ...formData, endTime: e.target.value })} className="input-field" />
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-gray-400 mb-1">Venue *</label>
@@ -136,6 +150,13 @@ const EditEvent = () => {
                             <label className="block text-sm font-medium text-gray-400 mb-1">Category *</label>
                             <select value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })} className="input-field">
                                 {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-400 mb-1">Status *</label>
+                            <select value={formData.status} onChange={(e) => setFormData({ ...formData, status: e.target.value })} className="input-field border border-primary/50 bg-primary/5">
+                                <option value="Upcoming">Upcoming (Active)</option>
+                                <option value="Completed">Completed (Past Event)</option>
                             </select>
                         </div>
                         <div>

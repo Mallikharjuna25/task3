@@ -22,15 +22,13 @@ const StudentMyEvents = () => {
         fetchMyEvents();
     }, []);
 
-    const today = new Date().toISOString().split('T')[0];
-
     const filtered = registrations.filter(reg => {
         if (!reg.event) return false;
-        const eventDate = new Date(reg.event.date).toISOString().split('T')[0];
+
         if (filter === 'upcoming') {
-            return eventDate >= today;
+            return reg.event.status !== 'Completed';
         } else {
-            return eventDate < today;
+            return reg.event.status === 'Completed';
         }
     });
 

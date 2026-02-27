@@ -1,5 +1,0 @@
-{
-  "dependencies": {
-    "eventnexus-client": "file:.."
-  }
-}

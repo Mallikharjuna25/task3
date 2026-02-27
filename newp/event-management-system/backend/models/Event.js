@@ -5,6 +5,8 @@ const eventSchema = new mongoose.Schema({
     description: { type: String, required: true },
     date: { type: Date, required: true },
     time: { type: String, required: true },
+    endDate: { type: Date },
+    endTime: { type: String },
     venue: { type: String, required: true },
     category: { type: String, required: true },
     bannerImage: { type: String, default: '' },
@@ -17,7 +19,10 @@ const eventSchema = new mongoose.Schema({
         options: [String],
         required: Boolean
     }],
+    averageRating: { type: Number, default: 0 },
+    totalRatings: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
+    status: { type: String, enum: ['Upcoming', 'Completed'], default: 'Upcoming' },
     registrationCount: { type: Number, default: 0 },
     createdAt: { type: Date, default: Date.now }
 });

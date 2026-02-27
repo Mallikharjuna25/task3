@@ -35,7 +35,9 @@ const ScanQRPage = () => {
             setLastScanned({
                 success: true,
                 message: 'Entry Verified',
-                studentName: data.studentName,
+                studentName: data.student.studentName,
+                collegeName: data.student.student?.collegeName,
+                idCard: data.student.idCard,
                 time: new Date().toLocaleTimeString()
             });
         } catch (error) {
@@ -83,8 +85,22 @@ const ScanQRPage = () => {
                     <h3 className={`text-xl font-bold mb-1 ${lastScanned.success ? 'text-green-500' : 'text-red-500'}`}>
                         {lastScanned.message}
                     </h3>
+
+                    {lastScanned.success && lastScanned.idCard && (
+                        <div className="my-4 flex justify-center">
+                            <img
+                                src={`http://localhost:5000${lastScanned.idCard}`}
+                                alt="ID Card"
+                                className="w-48 h-32 object-cover rounded-xl border border-white/20 shadow-lg"
+                            />
+                        </div>
+                    )}
+
                     {lastScanned.studentName && (
-                        <p className="text-white font-medium mb-1">Student: {lastScanned.studentName}</p>
+                        <p className="text-white font-medium mb-1 text-lg">{lastScanned.studentName}</p>
+                    )}
+                    {lastScanned.collegeName && (
+                        <p className="text-gray-300 font-medium mb-2">{lastScanned.collegeName}</p>
                     )}
                     <p className="text-sm text-gray-500">Time: {lastScanned.time}</p>
                 </div>

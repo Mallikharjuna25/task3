@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { FiCalendar, FiMapPin, FiUsers } from 'react-icons/fi';
+import { FiCalendar, FiMapPin, FiUsers, FiStar } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 
 const EventCard = ({ event, onClickAction }) => {
@@ -9,6 +9,13 @@ const EventCard = ({ event, onClickAction }) => {
         month: 'short',
         day: 'numeric'
     });
+
+    const getRatingColor = (rating) => {
+        if (!rating) return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
+        if (rating >= 4) return 'bg-green-500/20 text-green-400 border-green-500/30';
+        if (rating >= 3) return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+        return 'bg-red-500/20 text-red-400 border-red-500/30';
+    };
 
     return (
         <motion.div
@@ -31,6 +38,12 @@ const EventCard = ({ event, onClickAction }) => {
                 <div className="absolute top-4 left-4 glass px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">
                     {event.category}
                 </div>
+                {event.averageRating > 0 && (
+                    <div className={`absolute top-4 right-4 px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 border backdrop-blur-md ${getRatingColor(event.averageRating)}`}>
+                        <FiStar className={event.averageRating >= 3 ? 'fill-current' : ''} />
+                        {event.averageRating.toFixed(1)}
+                    </div>
+                )}
             </div>
 
             {/* Content */}

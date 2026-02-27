@@ -37,6 +37,7 @@ import CreateEvent from './pages/organizer/CreateEvent';
 import EditEvent from './pages/organizer/EditEvent';
 import EventParticipants from './pages/organizer/EventParticipants';
 import ScanQRPage from './pages/organizer/ScanQRPage';
+import EventAnalytics from './pages/organizer/EventAnalytics';
 import OrganizerProfile from './pages/organizer/OrganizerProfile';
 
 // Admin Dashboard
@@ -109,6 +110,7 @@ function App() {
           <Route path="edit/:id" element={<EditEvent />} />
           <Route path="participants/:id" element={<EventParticipants />} />
           <Route path="scan/:id" element={<ScanQRPage />} />
+          <Route path="analytics/:id" element={<EventAnalytics />} />
           <Route path="profile" element={<OrganizerProfile />} />
         </Route>
 

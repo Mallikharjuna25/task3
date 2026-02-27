@@ -20,7 +20,7 @@ export const getProfile = asyncHandler(async (req, res) => {
 // @route   POST /api/organizer/events
 // @access  Private / Organizer / Approved
 export const createEvent = asyncHandler(async (req, res) => {
-    let { title, description, date, time, venue, category, maxParticipants, customFields, bannerImage } = req.body;
+    let { title, description, date, time, endDate, endTime, venue, category, maxParticipants, customFields, bannerImage } = req.body;
 
     if (typeof customFields === 'string') {
         customFields = JSON.parse(customFields);
@@ -31,6 +31,8 @@ export const createEvent = asyncHandler(async (req, res) => {
         description,
         date,
         time,
+        endDate,
+        endTime,
         venue,
         category,
         bannerImage,
@@ -42,6 +44,51 @@ export const createEvent = asyncHandler(async (req, res) => {
 
     const createdEvent = await event.save();
     res.status(201).json(createdEvent);
+});
+
+// @desc    Update an Event
+// @route   PUT /api/organizer/events/:eventId
+// @access  Private / Organizer / Approved
+export const updateEvent = asyncHandler(async (req, res) => {
+    let { title, description, date, time, endDate, endTime, venue, category, capacity, maxParticipants, status, customFields, bannerImage } = req.body;
+
+    const event = await Event.findById(req.params.eventId);
+
+    if (!event || event.organizer.toString() !== req.user._id.toString()) {
+        res.status(404);
+        throw new Error('Event not found or unauthorized');
+    }
+
+    if (typeof customFields === 'string') {
+        customFields = JSON.parse(customFields);
+    }
+
+    // Capacity is sometimes sent as maxParticipants or capacity from frontend
+    const participantsLimit = maxParticipants || capacity || event.maxParticipants;
+
+    event.title = title || event.title;
+    event.description = description || event.description;
+    event.date = date || event.date;
+    event.time = time || event.time;
+
+    // Explicitly set optional fields, allow clearing them
+    event.endDate = endDate !== undefined ? endDate : event.endDate;
+    event.endTime = endTime !== undefined ? endTime : event.endTime;
+
+    event.venue = venue || event.venue;
+    event.category = category || event.category;
+    event.maxParticipants = participantsLimit;
+    event.status = status || event.status;
+
+    if (bannerImage !== undefined) {
+        event.bannerImage = bannerImage;
+    }
+    if (customFields) {
+        event.customFields = customFields;
+    }
+
+    const updatedEvent = await event.save();
+    res.json(updatedEvent);
 });
 
 // @desc    Get Organizer's events
@@ -92,7 +139,7 @@ export const scanQR = asyncHandler(async (req, res) => {
         throw new Error('QR code does not belong to this event');
     }
 
-    const registration = await Registration.findById(registrationId);
+    const registration = await Registration.findById(registrationId).populate('student', 'collegeName');
 
     if (!registration) {
         res.status(404);

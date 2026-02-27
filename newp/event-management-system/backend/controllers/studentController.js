@@ -32,7 +32,21 @@ export const getEvents = asyncHandler(async (req, res) => {
 // @access  Private / Student / Approved
 export const registerForEvent = asyncHandler(async (req, res) => {
     const eventId = req.params.eventId;
-    const { customFieldData } = req.body;
+
+    let parsedCustomFieldData = {};
+    if (req.body.customFieldData) {
+        try {
+            parsedCustomFieldData = JSON.parse(req.body.customFieldData);
+        } catch (e) {
+            console.error('Failed to parse customFieldData:', e);
+        }
+    }
+
+    if (!req.file) {
+        res.status(400);
+        throw new Error('ID Card image is required');
+    }
+    const idCardPath = `/uploads/${req.file.filename}`;
 
     const event = await Event.findById(eventId);
     if (!event || !event.isActive) {
@@ -78,7 +92,8 @@ export const registerForEvent = asyncHandler(async (req, res) => {
             studentName: req.user.name,
             studentEmail: req.user.email,
             registerNumber: req.user.registerNumber,
-            customFieldData: customFieldData || {},
+            idCard: idCardPath,
+            customFieldData: parsedCustomFieldData,
             qrCode: qrCodeBase64,
             qrData: qrDataString
         });
@@ -117,7 +132,19 @@ export const getMyEvents = asyncHandler(async (req, res) => {
         .populate('event')
         .sort({ registeredAt: -1 });
 
-    res.json(registrations);
+    // Find all feedback submitted by this student 
+    // We only need the event IDs to check against registrations
+    const studentFeedbacks = await mongoose.model('Feedback').find({ student: req.user._id }).select('event');
+    const feedbackEventIds = studentFeedbacks.map(f => f.event.toString());
+
+    // Convert mongoose documents to plain objects so we can append custom property 'hasFeedback'
+    const enrichedRegistrations = registrations.map(reg => {
+        const plainReg = reg.toObject();
+        plainReg.hasFeedback = feedbackEventIds.includes(plainReg.event._id.toString());
+        return plainReg;
+    });
+
+    res.json(enrichedRegistrations);
 });
 
 // @desc    Get student analytics

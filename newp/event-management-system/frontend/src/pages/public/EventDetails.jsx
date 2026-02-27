@@ -21,6 +21,7 @@ const EventDetails = () => {
     const [hasRegistered, setHasRegistered] = useState(false);
     const [qrCodeData, setQrCodeData] = useState(null);
     const [customFieldData, setCustomFieldData] = useState({});
+    const [idCardFile, setIdCardFile] = useState(null);
 
     useEffect(() => {
         const fetchEvent = async () => {
@@ -66,9 +67,22 @@ const EventDetails = () => {
             }
         }
 
+        if (!idCardFile) {
+            toast.error('Please upload your Student ID Card');
+            return;
+        }
+
         setIsRegistering(true);
         try {
-            const { data } = await axios.post(`/student/events/${id}/register`, { customFieldData });
+            const formData = new FormData();
+            formData.append('idCard', idCardFile);
+            if (Object.keys(customFieldData).length > 0) {
+                formData.append('customFieldData', JSON.stringify(customFieldData));
+            }
+
+            const { data } = await axios.post(`/student/events/${id}/register`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
             toast.success('Successfully registered! QR pass sent to your email.');
             setHasRegistered(true);
             setQrCodeData(data.qrCode); // Show modal with QR
@@ -228,6 +242,29 @@ const EventDetails = () => {
                                             ) : null}
                                         </div>
                                     ))}
+
+                                    {/* ID Card Upload */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-400 mb-1">
+                                            Student ID Card <span className="text-red-500">*</span>
+                                        </label>
+                                        <div className="relative">
+                                            <input
+                                                type="file"
+                                                accept="image/*"
+                                                required
+                                                onChange={(e) => setIdCardFile(e.target.files[0])}
+                                                className="block w-full text-sm text-gray-400
+                                                file:mr-4 file:py-2.5 file:px-4
+                                                file:rounded-xl file:border-0
+                                                file:text-sm file:font-bold
+                                                file:bg-primary/20 file:text-primary-light
+                                                hover:file:bg-primary/30
+                                                bg-surface-card border border-surface-border rounded-xl cursor-pointer focus:outline-none"
+                                            />
+                                        </div>
+                                        <p className="text-xs text-gray-500 mt-1">Upload a clear photo of your college ID (JPG, PNG, WEBP)</p>
+                                    </div>
 
                                     <button
                                         type="submit"

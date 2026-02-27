@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import axios from '../../api/axios';
 import Loader from '../../components/common/Loader';
-import { FiPlus, FiEdit2, FiUsers, FiCamera, FiEye } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiUsers, FiCamera, FiEye, FiTrendingUp } from 'react-icons/fi';
 import { format } from 'date-fns';
 
 const OrganizerEvents = () => {
@@ -60,28 +60,34 @@ const OrganizerEvents = () => {
                                     <span>{event.participantsCount} / {event.capacity} Joined</span>
                                 </div>
 
-                                <div className="mt-auto grid grid-cols-2 gap-2">
+                                <div className="mt-auto flex flex-wrap gap-2">
                                     <Link
                                         to={`/events/${event._id}`}
-                                        className="flex items-center justify-center gap-2 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-medium transition-colors"
+                                        className="flex-1 min-w-[30%] flex items-center justify-center gap-2 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-medium transition-colors"
                                     >
                                         <FiEye /> View
                                     </Link>
                                     <Link
                                         to={`/organizer/dashboard/edit/${event._id}`}
-                                        className="flex items-center justify-center gap-2 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-medium transition-colors"
+                                        className="flex-1 min-w-[30%] flex items-center justify-center gap-2 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-medium transition-colors"
                                     >
                                         <FiEdit2 /> Edit
                                     </Link>
                                     <Link
                                         to={`/organizer/dashboard/participants/${event._id}`}
-                                        className="flex items-center justify-center gap-2 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-medium transition-colors"
+                                        className="flex-1 min-w-[30%] flex items-center justify-center gap-2 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-medium transition-colors"
                                     >
                                         <FiUsers /> Guests
                                     </Link>
                                     <Link
+                                        to={`/organizer/dashboard/analytics/${event._id}`}
+                                        className="flex-1 min-w-[30%] flex items-center justify-center gap-2 py-2 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 text-sm font-medium transition-colors"
+                                    >
+                                        <FiTrendingUp /> Analytics
+                                    </Link>
+                                    <Link
                                         to={`/organizer/dashboard/scan/${event._id}`}
-                                        className="flex items-center justify-center gap-2 py-2 rounded-lg bg-primary/20 hover:bg-primary/30 text-primary-light text-sm font-medium transition-colors"
+                                        className="flex-1 min-w-[30%] flex items-center justify-center gap-2 py-2 rounded-lg bg-primary/20 hover:bg-primary/30 text-primary-light text-sm font-medium transition-colors"
                                     >
                                         <FiCamera /> Scan QR
                                     </Link>

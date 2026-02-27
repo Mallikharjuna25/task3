@@ -1,13 +1,23 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiCalendar, FiMapPin, FiCheckCircle, FiClock, FiChevronDown, FiChevronUp } from 'react-icons/fi';
+import { FiCalendar, FiMapPin, FiCheckCircle, FiClock, FiChevronDown, FiChevronUp, FiStar } from 'react-icons/fi';
 import { format } from 'date-fns';
+import FeedbackModal from './FeedbackModal';
 
 const MyEventCard = ({ registration }) => {
     const [expanded, setExpanded] = useState(false);
+    const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+    const [hasSubmittedLocal, setHasSubmittedLocal] = useState(registration.hasFeedback);
     const event = registration.event;
 
     if (!event) return null;
+
+    const getRatingColor = (rating) => {
+        if (!rating) return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
+        if (rating >= 4) return 'bg-green-500/20 text-green-400 border-green-500/30';
+        if (rating >= 3) return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+        return 'bg-red-500/20 text-red-400 border-red-500/30';
+    };
 
     return (
         <div className="card p-0 overflow-hidden">
@@ -16,7 +26,7 @@ const MyEventCard = ({ registration }) => {
                 onClick={() => setExpanded(!expanded)}
             >
                 {/* Thumbnail */}
-                <div className="w-full md:w-32 h-32 rounded-xl overflow-hidden shrink-0 bg-surface-border">
+                <div className="relative w-full md:w-32 h-32 rounded-xl overflow-hidden shrink-0 bg-surface-border">
                     {event.bannerImage ? (
                         <img
                             src={`http://localhost:5000${event.bannerImage}`}
@@ -28,13 +38,33 @@ const MyEventCard = ({ registration }) => {
                             <span className="text-xs font-bold opacity-50 uppercase tracking-widest">{event.category}</span>
                         </div>
                     )}
+
+                    {event.averageRating > 0 && (
+                        <div className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 border backdrop-blur-md ${getRatingColor(event.averageRating)}`}>
+                            <FiStar className={event.averageRating >= 3 ? 'fill-current' : ''} />
+                            {event.averageRating.toFixed(1)}
+                        </div>
+                    )}
                 </div>
 
                 {/* Info */}
                 <div className="flex-1 flex flex-col pt-1">
                     <div className="flex justify-between items-start mb-2">
                         <h3 className="text-xl font-bold text-white line-clamp-1 pr-4">{event.title}</h3>
-                        {registration.attended ? (
+                        {event.status === 'Completed' ? (
+                            hasSubmittedLocal ? (
+                                <span className="shrink-0 flex items-center gap-1.5 py-1 px-3 rounded-full text-xs font-bold uppercase tracking-wider bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                                    <FiCheckCircle /> Feedback Submitted
+                                </span>
+                            ) : (
+                                <button
+                                    onClick={(e) => { e.stopPropagation(); setIsFeedbackOpen(true); }}
+                                    className="shrink-0 flex items-center gap-1.5 py-1 px-3 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-500/10 text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-colors"
+                                >
+                                    <FiStar /> Leave Feedback
+                                </button>
+                            )
+                        ) : registration.attended ? (
                             <span className="shrink-0 flex items-center gap-1.5 py-1 px-3 rounded-full text-xs font-bold uppercase tracking-wider bg-green-500/10 text-green-500 border border-green-500/20">
                                 <FiCheckCircle /> Attended
                             </span>
@@ -102,6 +132,16 @@ const MyEventCard = ({ registration }) => {
                     </motion.div>
                 )}
             </AnimatePresence>
+
+            <FeedbackModal
+                isOpen={isFeedbackOpen}
+                onClose={() => setIsFeedbackOpen(false)}
+                eventId={event._id}
+                onSuccess={() => {
+                    setHasSubmittedLocal(true);
+                    setIsFeedbackOpen(false);
+                }}
+            />
         </div>
     );
 };

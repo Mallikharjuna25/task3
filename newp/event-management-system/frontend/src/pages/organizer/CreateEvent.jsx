@@ -15,6 +15,8 @@ const CreateEvent = () => {
         description: '',
         date: '',
         time: '',
+        endDate: '',
+        endTime: '',
         venue: '',
         category: 'Tech',
         capacity: 100
@@ -118,7 +120,7 @@ const CreateEvent = () => {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-400 mb-1">Date *</label>
+                            <label className="block text-sm font-medium text-gray-400 mb-1">Start Date *</label>
                             <input
                                 type="date"
                                 value={formData.date}
@@ -129,13 +131,33 @@ const CreateEvent = () => {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-400 mb-1">Time *</label>
+                            <label className="block text-sm font-medium text-gray-400 mb-1">Start Time *</label>
                             <input
                                 type="time"
                                 value={formData.time}
                                 onChange={(e) => setFormData({ ...formData, time: e.target.value })}
                                 className="input-field"
                                 required
+                            />
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-400 mb-1">End Date (Optional)</label>
+                            <input
+                                type="date"
+                                value={formData.endDate}
+                                onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                                className="input-field"
+                            />
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-400 mb-1">End Time (Optional)</label>
+                            <input
+                                type="time"
+                                value={formData.endTime}
+                                onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                                className="input-field"
                             />
                         </div>
 

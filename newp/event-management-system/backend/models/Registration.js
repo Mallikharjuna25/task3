@@ -6,6 +6,7 @@ const registrationSchema = new mongoose.Schema({
     studentName: { type: String, required: true },
     studentEmail: { type: String, required: true },
     registerNumber: { type: String, required: true },
+    idCard: { type: String, required: true },
     customFieldData: { type: Map, of: String },
     qrCode: { type: String }, // base64 QR image
     qrData: { type: String }, // JSON string encoded in QR
